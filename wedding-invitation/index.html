@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Wedding Invitation 💍</title>
+
+<style>
+:root {
+    --rose: #b76e79;
+    --dark-rose: #864458;
+    --gold: #d4af37;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Georgia, serif;
+    background: linear-gradient(135deg, #fff0f3, #ffe4e1, #fff8ed);
+    color: #70404b;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+/* OPENING ENVELOPE SCREEN */
+
+.envelope-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #fff0f3, #f8d7da);
+    transition: opacity 0.8s ease, visibility 0.8s;
+}
+
+.envelope-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.welcome-title {
+    font-size: clamp(24px, 7vw, 34px);
+    color: var(--dark-rose);
+    margin-bottom: 40px;
+}
+
+.envelope {
+    width: min(300px, 85vw);
+    height: 200px;
+    position: relative;
+    cursor: pointer;
+    perspective: 1000px;
+    filter: drop-shadow(0 12px 16px rgba(100, 40, 60, 0.2));
+}
+
+.envelope-back {
+    position: absolute;
+    inset: 0;
+    background: #e9a9b2;
+    border-radius: 8px;
+}
+
+.letter {
+    position: absolute;
+    width: 84%;
+    height: 85%;
+    left: 8%;
+    top: 8%;
+    background: #fffaf3;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 25px 10px;
+    z-index: 2;
+    transition: transform 1.1s ease;
+}
+
+.letter h2 {
+    color: var(--rose);
+    font-size: 23px;
+}
+
+.letter p {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.envelope-front {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #d98796;
+    clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+    border-radius: 0 0 8px 8px;
+}
+
+.envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    background: #c97586;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transition: transform 0.8s ease, z-index 0s 0.4s;
+    z-index: 5;
+}
+
+.envelope.open .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+}
+
+.envelope.open .letter {
+    transform: translateY(-95px);
+    transition-delay: 0.5s;
+}
+
+.open-prompt {
+    margin-top: 50px;
+    font-size: 17px;
+    color: var(--dark-rose);
+    animation: pulse 1.8s infinite;
+}
+
+.envelope:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 10px;
+}
+
+/* MAIN INVITATION */
+
+.invitation {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s ease;
+    pointer-events: none;
+}
+
+.invitation.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.container {
+    width: 90%;
+    max-width: 450px;
+    margin: 40px auto;
+    padding: 35px 20px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 20px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+}
+
+h1 {
+    color: var(--rose);
+    font-size: clamp(26px, 7vw, 34px);
+    margin-bottom: 20px;
+}
+
+.subtitle {
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+.names {
+    font-size: clamp(32px, 9vw, 42px);
+    color: #a64d79;
+    margin: 25px 0;
+    animation: glow 3s infinite alternate;
+}
+
+.heart {
+    font-size: 35px;
+    margin: 10px 0;
+    animation: heartbeat 1.5s infinite;
+}
+
+.details {
+    margin: 25px 0;
+    line-height: 2;
+    font-size: 17px;
+}
+
+.countdown {
+    font-size: 22px;
+    margin-top: 20px;
+    color: #a64d79;
+}
+
+button {
+    padding: 14px 24px;
+    border: none;
+    background: var(--rose);
+    color: white;
+    border-radius: 30px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+    font-family: inherit;
+    touch-action: manipulation;
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.flower-button {
+    background: linear-gradient(135deg, #c66a91, #a64d79);
+    box-shadow: 0 5px 15px rgba(166,77,121,0.25);
+}
+
+/* FLOWER ANIMATIONS */
+
+.flower {
+    position: fixed;
+    top: -50px;
+    pointer-events: none;
+    z-index: 200;
+    will-change: transform, opacity;
+    animation: flowerFall linear forwards;
+}
+
+@keyframes flowerFall {
+    0% {
+        transform: translate3d(0, -30px, 0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(var(--drift), 110vh, 0)
+                   rotate(var(--rotation));
+        opacity: 0;
+    }
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 5px pink; }
+    to { text-shadow: 0 0 20px #ff69b4; }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+footer {
+    margin: 25px;
+    font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ANIMATED ENVELOPE -->
+
+<section class="envelope-screen" id="envelopeScreen">
+
+    <h1 class="welcome-title">
+        🪷 You're Invited 🪷
+    </h1>
+
+    <div class="envelope"
+         id="envelope"
+         role="button"
+         tabindex="0"
+         aria-label="Open wedding invitation">
+
+        <div class="envelope-back"></div>
+
+        <div class="letter">
+            <h2>Wedding Invite</h2>
+            <p>With Love 💕</p>
+        </div>
+
+        <div class="envelope-front"></div>
+        <div class="envelope-flap"></div>
+
+    </div>
+
+    <p class="open-prompt">
+        💌 Tap the envelope to open
+    </p>
+
+</section>
+
+
+<!-- WEDDING INVITATION -->
+
+<main class="invitation" id="invitation">
+
+    <div class="container">
+
+        <h1>💍 Wedding Invitation</h1>
+
+        <p class="subtitle">
+            TOGETHER WITH OUR FAMILIES
+        </p>
+
+        <p>
+            We joyfully invite you to celebrate
+            the wedding of
+        </p>
+
+        <div class="names">
+            Arjun
+            <div class="heart">❤️</div>
+            Priya
+        </div>
+
+        <p>
+            Two hearts, one beautiful journey.
+        </p>
+
+        <div class="details">
+            <p>📅 15 February 2027</p>
+            <p>⏰ 7:00 PM Onwards</p>
+            <p>📍 Royal Palace Banquet</p>
+            <p>New Delhi, India</p>
+        </div>
+
+        <h3>Countdown to Our Big Day</h3>
+
+        <div class="countdown" id="countdown"></div>
+
+        <button type="button" onclick="openMap()">
+            📍 View Wedding Venue
+        </button>
+
+        <br>
+
+        <button type="button"
+                class="flower-button"
+                onclick="showerFlowers()">
+            🌸 Tap to Shower Flowers 🌸
+        </button>
+
+    </div>
+
+    <footer>
+        Made with ❤️ for our special day
+    </footer>
+
+</main>
+
+
+<script>
+
+/* ENVELOPE OPENING */
+
+const envelope = document.getElementById("envelope");
+const envelopeScreen = document.getElementById("envelopeScreen");
+const invitation = document.getElementById("invitation");
+
+let isOpened = false;
+
+function openEnvelope() {
+
+    if (isOpened) return;
+
+    isOpened = true;
+
+    envelope.classList.add("open");
+
+    setTimeout(() => {
+
+        envelopeScreen.classList.add("hidden");
+        invitation.classList.add("visible");
+
+        showerFlowers();
+
+    }, 1800);
+
+}
+
+envelope.addEventListener("click", openEnvelope);
+
+envelope.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openEnvelope();
+    }
+});
+
+
+/* WEDDING COUNTDOWN */
+
+const weddingDate = new Date(
+    "2027-02-15T19:00:00+05:30"
+).getTime();
+
+function updateCountdown() {
+
+    const distance = weddingDate - Date.now();
+    const countdown = document.getElementById("countdown");
+
+    if (distance <= 0) {
+        countdown.textContent = "🎉 It's Wedding Time!";
+        return;
+    }
+
+    const days = Math.floor(distance / 86400000);
+    const hours = Math.floor((distance / 3600000) % 24);
+    const minutes = Math.floor((distance / 60000) % 60);
+    const seconds = Math.floor((distance / 1000) % 60);
+
+    countdown.textContent =
+        `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+
+/* FLOWER SHOWER */
+
+const flowers = ["🌸", "🌺", "🌹", "🌼", "🪷", "💮"];
+
+const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
+
+function createFlower() {
+
+    if (reducedMotion.matches) return;
+
+    const flower = document.createElement("span");
+
+    flower.className = "flower";
+
+    flower.textContent =
+        flowers[Math.floor(Math.random() * flowers.length)];
+
+    flower.style.left = Math.random() * 100 + "vw";
+
+    flower.style.fontSize =
+        (Math.random() * 16 + 18) + "px";
+
+    flower.style.setProperty(
+        "--drift",
+        (Math.random() * 180 - 90) + "px"
+    );
+
+    flower.style.setProperty(
+        "--rotation",
+        (Math.random() * 720 - 360) + "deg"
+    );
+
+    const duration = Math.random() * 3 + 4;
+
+    flower.style.animationDuration = duration + "s";
+
+    document.body.appendChild(flower);
+
+    setTimeout(() => flower.remove(), duration * 1000 + 100);
+}
+
+
+/* BUTTON: SHOWER FLOWERS */
+
+function showerFlowers() {
+
+    if (reducedMotion.matches) {
+        return;
+    }
+
+    // Create 65 flowers in staggered bursts
+    for (let i = 0; i < 65; i++) {
+
+        setTimeout(() => {
+            createFlower();
+        }, i * 35);
+
+    }
+}
+
+
+/* CONTINUOUS LIGHT FLOWER FALL */
+
+if (!reducedMotion.matches) {
+    setInterval(() => {
+        if (isOpened) createFlower();
+    }, 1100);
+}
+
+
+/* GOOGLE MAPS */
+
+function openMap() {
+
+    const venue = "Royal Palace Banquet New Delhi";
+
+    const mapURL =
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(venue);
+
+    window.open(mapURL, "_blank", "noopener,noreferrer");
+}
+
+</script>
+
+</body>
+</html>
